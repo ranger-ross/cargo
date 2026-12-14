@@ -12,7 +12,7 @@ use std::thread;
 use cargo_test_support::git::add_submodule;
 use cargo_test_support::paths;
 use cargo_test_support::registry::Package;
-use cargo_test_support::{Project, sleep_ms, str, t};
+use cargo_test_support::{Project, str, t};
 use cargo_test_support::{basic_lib_manifest, basic_manifest, git, main_file, project};
 
 use crate::prelude::*;
@@ -824,8 +824,6 @@ fn update_with_shared_deps() {
     git::add(&repo);
     git::commit(&repo);
 
-    sleep_ms(1000);
-
     // By default, not transitive updates
     println!("dep1 update");
     p.cargo("update dep1")
@@ -1587,8 +1585,6 @@ fn stale_cached_version() {
     git::add(&repo);
     git::commit(&repo);
 
-    sleep_ms(1000);
-
     let rev = repo.revparse_single("HEAD").unwrap().id();
 
     foo.change_file(
@@ -1721,7 +1717,6 @@ project2
     git::add(&repo);
     git::commit(&repo);
 
-    sleep_ms(1000);
     // Update the dependency and carry on!
     println!("update");
     p.cargo("update")
@@ -1854,8 +1849,6 @@ fn git_build_cmd_freshness() {
     });
     foo.root().move_into_the_past();
 
-    sleep_ms(1000);
-
     foo.cargo("check")
         .with_stderr_data(str![[r#"
 [COMPILING] foo v0.0.0 ([ROOT]/foo)
@@ -1876,6 +1869,7 @@ fn git_build_cmd_freshness() {
     // Modify an ignored file and make sure we don't rebuild
     println!("second pass");
     foo.change_file("src/bar.rs", "");
+    foo.root().join("src/bar.rs").move_into_the_future();
     foo.cargo("check")
         .with_stderr_data(str![[r#"
 [FINISHED] `dev` profile [unoptimized + full debuginfo] target(s) in [ELAPSED]s
